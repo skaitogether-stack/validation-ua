@@ -33,6 +33,13 @@ const SECTIONS = [
     accent: 'border-t-amber-400'
   },
   {
+    href: '/tenses',
+    icon: '⏳',
+    title: 'Часи англійської',
+    text: 'Діагностика, план під проблему й вправи: від Present Simple до Present Perfect.',
+    accent: 'border-t-rose-400'
+  },
+  {
     href: '/games',
     icon: '🎲',
     title: 'Ігри',
