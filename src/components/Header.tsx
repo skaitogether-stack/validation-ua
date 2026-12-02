@@ -8,6 +8,7 @@ const STANDALONE = [
   { href: '/dictation', icon: '📝', title: 'Диктант' },
   { href: '/biology', icon: '🧬', title: 'Біологія' },
   { href: '/geography', icon: '🌍', title: 'Географія' },
+  { href: '/tenses', icon: '⏳', title: 'Часи англійської' },
   { href: '/games', icon: '🎲', title: 'Ігри' }
 ]
 
@@ -17,7 +18,7 @@ export function Header() {
 
   if (!session) return null
 
-  // Диктант, Біологія, Географія й Ігри — окремі продукти за прямим посиланням, без навігації кабінетів
+  // Диктант, Біологія, Географія, Часи англійської й Ігри — окремі продукти за прямим посиланням, без навігації кабінетів
   const standalone = STANDALONE.find(p => pathname.startsWith(p.href))
   if (standalone) {
     return (
