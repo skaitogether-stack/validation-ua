@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import type { Skill, Tense } from '../../data/tenses'
+import { getComic } from '../../data/comics'
 import {
   correctAnswer,
   daysUntil,
@@ -193,6 +194,19 @@ function Overview({
       <div className="mt-4">
         <Timeline kind={tense.timeline} />
       </div>
+
+      {getComic(tense.id) && (
+        <Link
+          href={`/tenses/${tense.id}/comic`}
+          className="mt-4 flex items-center gap-4 rounded-2xl border-2 border-fuchsia-300 bg-gradient-to-r from-sky-50 to-fuchsia-50 p-4 transition-all hover:-translate-y-0.5 hover:shadow-md"
+        >
+          <div className="text-4xl">🦸</div>
+          <div>
+            <div className="text-lg font-bold text-fuchsia-900">Комікс «{getComic(tense.id)!.title}»</div>
+            <div className="text-sm text-fuchsia-800">Супергерої, мінімум читання й багато ігор: вивчайте {tense.title} разом із загоном.</div>
+          </div>
+        </Link>
+      )}
 
       {!results ? (
         <div className="mt-6 rounded-2xl border-2 border-indigo-200 bg-indigo-50 p-5">
