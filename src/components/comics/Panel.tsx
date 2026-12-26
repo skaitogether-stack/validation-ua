@@ -12,7 +12,10 @@ export const BG: Record<SceneBg, string> = {
   roof: 'bg-gradient-to-b from-sky-300 via-slate-200 to-slate-400',
   villain: 'bg-gradient-to-b from-indigo-950 via-purple-800 to-fuchsia-700',
   sky: 'bg-gradient-to-b from-sky-400 via-sky-200 to-white',
-  school: 'bg-gradient-to-b from-lime-100 via-emerald-100 to-emerald-300'
+  school: 'bg-gradient-to-b from-lime-100 via-emerald-100 to-emerald-300',
+  garden: 'bg-gradient-to-b from-sky-200 via-lime-100 to-pink-200',
+  station: 'bg-gradient-to-b from-slate-200 via-sky-100 to-stone-300',
+  forge: 'bg-gradient-to-b from-amber-200 via-orange-300 to-red-400'
 }
 
 export function SpeakButton({ parts, className = '' }: { parts: SpeechPart[] | string; className?: string }) {

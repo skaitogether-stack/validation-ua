@@ -10,6 +10,7 @@ import { speak, stopSpeech, useAutoVoice, type SpeechPart } from '../../lib/comi
 import { NextButton, Stars } from './Mission'
 import { CatchMission, FindMission, MeetMission, PickMission, PowerCard, QuizMission } from './Missions'
 import { HeroAvatar, Panel, panelSpeech } from './Panel'
+import { AboutMission, AudioMission, InputMission, SlotMission, TapErrorMission, ZapMission } from './SentenceMissions'
 import { SortMission } from './SortMission'
 import s from './comic.module.css'
 
@@ -123,6 +124,12 @@ export function ComicPlayer({ comic, episode, next }: { comic: Comic; episode: E
       {step?.type === 'pick' && <PickMission key={index} step={step} onDone={advance} />}
       {step?.type === 'catch' && <CatchMission key={index} step={step} onDone={advance} />}
       {step?.type === 'quiz' && <QuizMission key={index} step={step} onDone={advance} />}
+      {step?.type === 'slot' && <SlotMission key={index} step={step} onDone={advance} />}
+      {step?.type === 'tap-error' && <TapErrorMission key={index} step={step} onDone={advance} />}
+      {step?.type === 'about' && <AboutMission key={index} step={step} onDone={advance} />}
+      {step?.type === 'zap' && <ZapMission key={index} step={step} onDone={advance} />}
+      {step?.type === 'input' && <InputMission key={index} step={step} onDone={advance} />}
+      {step?.type === 'audio' && <AudioMission key={index} step={step} onDone={advance} />}
 
       {step?.type === 'reward' && (
         <div className={`${s.panel} ${s.halftone} flex flex-col items-center gap-4 bg-gradient-to-b from-yellow-200 to-amber-300 p-6 text-center`}>
