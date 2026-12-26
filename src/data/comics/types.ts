@@ -16,7 +16,7 @@ export interface Hero {
   catchphrase: string
 }
 
-export type SceneBg = 'sunrise' | 'street' | 'bakery' | 'frozen' | 'roof' | 'villain' | 'sky' | 'school'
+export type SceneBg = 'sunrise' | 'street' | 'bakery' | 'frozen' | 'roof' | 'villain' | 'sky' | 'school' | 'garden' | 'station' | 'forge'
 export type SceneEffect = 'glitch' | 'ray' | 'thaw' | 'flash'
 
 // Персонаж у кадрі: герой коміксу або мешканець міста (просто емодзі)
@@ -75,6 +75,7 @@ export interface SortStep {
   title: string
   voice: string
   hero: HeroId
+  // 2 кошики — по боках від картки; 3–4 — сіткою під карткою
   bins: { id: string; icon: string; label: string; color: 'sky' | 'rose' | 'emerald' | 'amber'; wrong: string }[]
   items: { emoji: string; en: string; bin: string; after?: string }[]
 }
@@ -106,7 +107,69 @@ export interface QuizStep {
   voice: string
   hero: HeroId
   boss?: HeroId
+  // ім'я боса, якщо це особливий вид глючка (Зайвун, S-крадій)
+  bossName?: string
   items: { emoji?: string; prompt: string; options: string[]; explain: string }[]
+}
+
+// Перетягнути токен (Бі) у пропуск речення або «додому» (вулик), якщо він тут не потрібен
+export interface SlotStep {
+  type: 'slot'
+  title: string
+  voice: string
+  hero: HeroId
+  token: { emoji: string; label: string }
+  home: { icon: string; label: string }
+  // fill — слово, яке стає в пропуск; без fill токен має летіти додому
+  items: { emoji?: string; prompt: string; fill?: string; explain: string }[]
+}
+
+// Торкнутися зайвого слова в реченні: у text воно позначене *зірочками*
+export interface TapErrorStep {
+  type: 'tap-error'
+  title: string
+  voice: string
+  hero: HeroId
+  items: { text: string; fixed: string; explain: string }[]
+}
+
+// Речення про себе: дитина обирає картинку про себе, а потім вирішує, чи потрібна Бі
+export interface AboutStep {
+  type: 'about'
+  title: string
+  voice: string
+  hero: HeroId
+  // слово на кнопці Бі (для «I» — am)
+  beeWord: string
+  // {} у prompt — місце для обраного слова, ___ — місце для Бі; bee — чи потрібна вона тут
+  rows: { ask: string; prompt: string; choices: { emoji: string; en: string }[]; bee: boolean; explain: string }[]
+}
+
+// Тир: торкнутися лише тих дієслів, яким потрібна S. Кожен раунд — кілька речень
+export interface ZapStep {
+  type: 'zap'
+  title: string
+  voice: string
+  hero: HeroId
+  rounds: { subject: string; verb: string; rest: string; who: string; form?: string }[][]
+}
+
+// Вписати форму слова з клавіатури
+export interface InputStep {
+  type: 'input'
+  title: string
+  voice: string
+  hero: HeroId
+  items: { emoji?: string; prompt: string; base: string; answer: string; explain: string }[]
+}
+
+// Прослухати два варіанти й обрати правильний — без тексту на екрані
+export interface AudioStep {
+  type: 'audio'
+  title: string
+  voice: string
+  hero: HeroId
+  items: { emoji: string; right: string; wrong: string; explain: string }[]
 }
 
 export interface RewardStep {
@@ -116,7 +179,22 @@ export interface RewardStep {
   text: string
 }
 
-export type ComicStep = PanelStep | PowerStep | MeetStep | FindStep | SortStep | PickStep | CatchStep | QuizStep | RewardStep
+export type ComicStep =
+  | PanelStep
+  | PowerStep
+  | MeetStep
+  | FindStep
+  | SortStep
+  | PickStep
+  | CatchStep
+  | QuizStep
+  | SlotStep
+  | TapErrorStep
+  | AboutStep
+  | ZapStep
+  | InputStep
+  | AudioStep
+  | RewardStep
 
 export interface Episode {
   id: string

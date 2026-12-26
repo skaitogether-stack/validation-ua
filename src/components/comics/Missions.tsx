@@ -230,7 +230,7 @@ export function PickMission({ step, onDone }: { step: PickStep; onDone: Done }) 
 
 // ---------- Питання з пропуском і бій з босом ----------
 
-function Gap({ prompt, answer }: { prompt: string; answer?: string }) {
+export function Gap({ prompt, answer }: { prompt: string; answer?: string }) {
   const parts = prompt.split('___')
   return (
     <span>
@@ -249,7 +249,13 @@ function Gap({ prompt, answer }: { prompt: string; answer?: string }) {
   )
 }
 
-const fill = (prompt: string, answer: string) => prompt.replace('___', answer).replace(/\s+([.!?])/g, '$1')
+// Речення з заповненим пропуском; порожня відповідь просто прибирає пропуск
+export const fill = (prompt: string, answer: string) =>
+  prompt
+    .replace('___', answer)
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([.,!?])/g, '$1')
+    .trim()
 
 export function QuizMission({ step, onDone }: { step: QuizStep; onDone: Done }) {
   const [queue, setQueue] = useState(step.items)
@@ -302,7 +308,7 @@ export function QuizMission({ step, onDone }: { step: QuizStep; onDone: Done }) 
             <HeroAvatar id={step.boss} />
           </div>
           <div className="flex-1">
-            <div className="text-sm font-black text-fuchsia-900">{HEROES[step.boss].name}</div>
+            <div className="text-sm font-black text-fuchsia-900">{step.bossName ?? HEROES[step.boss].name}</div>
             <div className="mt-1 h-4 overflow-hidden rounded-full border-2 border-gray-900 bg-white">
               <div className="h-full bg-fuchsia-500 transition-all duration-500" style={{ width: `${((total - hits) / total) * 100}%` }} />
             </div>
