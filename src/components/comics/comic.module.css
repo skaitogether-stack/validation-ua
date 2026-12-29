@@ -57,6 +57,20 @@
   transform: rotate(-1.5deg);
 }
 
+/* думка: пунктир і кружечки замість хвостика */
+.think {
+  border-style: dashed;
+}
+
+.think::after {
+  bottom: -18px;
+  width: 10px;
+  height: 10px;
+  border: 3px solid #111;
+  border-radius: 50%;
+  background: #fff;
+}
+
 .comicTitle {
   font-weight: 900;
   letter-spacing: 0.04em;

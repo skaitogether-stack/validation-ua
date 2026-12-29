@@ -90,207 +90,267 @@ export const presentSimpleComic: Comic = {
         }
       ]
     },
+    // Епізод для 12–15 років, сценарій: docs/comics/present-simple-episode-1-v2.md
     {
-      id: 'frozen-city',
+      id: 'text-me-later',
       label: 'Епізод 1',
-      title: 'Заморожене місто',
-      subtitle: 'Звичка чи «зараз»?',
-      icon: '🧊',
+      title: 'Text me later',
+      subtitle: 'Взагалі чи в цю мить?',
+      icon: '💬',
       skillId: 'meaning',
+      heroes: ['max', 'sonya', 'leo'],
       steps: [
         {
           type: 'panel',
-          caption: 'Ранок після атаки. Дейлівіль завмер.',
-          bg: 'frozen',
-          actors: [{ hero: 'tim' }, { emoji: '🧑‍🍳', frozen: true }, { emoji: '🐕', frozen: true }],
-          bubbles: [{ by: 0, en: 'Oh no! Everybody is frozen!' }]
+          caption: 'Макс знайомиться з Лео з Ірландії.',
+          bg: 'room',
+          actors: [{ hero: 'max' }, { prop: 'guitar-case', name: 'гітара в чохлі' }, { hero: 'leo', name: 'Лео · у мережі' }],
+          bubbles: [{ by: 2, en: 'Hi, Max! Tell me about you!', uk: 'Привіт, Максе! Розкажи про себе!' }]
         },
         {
+          // без перекладу навмисно: різницю розкриває контраст далі
           type: 'panel',
-          caption: 'Годинник розморожує, якщо сказати, що людина робить ЩОДНЯ.',
-          bg: 'frozen',
-          actors: [{ hero: 'tim' }, { emoji: '⌚' }],
-          bubbles: [{ by: 0, en: 'My watch can help!' }]
-        },
-        {
-          type: 'power',
-          hero: 'tim',
-          title: 'Суперсила Тіма: • • • чи ⏱️',
-          lines: [
-            { icon: '🔁', text: 'Звичка, факт, розклад — повторюється • • •' },
-            { icon: '⏱️', text: 'Прямо зараз, у цю мить — це інший час' },
-            { icon: '🔓', text: 'Розморожує тільки • • •' }
-          ],
-          examples: [
-            { en: 'I go to school every day.', ua: 'звичка • • •' },
-            { en: 'Look! I am running!', ua: 'прямо зараз ⏱️' }
-          ]
-        },
-        {
-          type: 'sort',
-          title: 'Щодня чи зараз?',
-          voice: 'Перетягни картку в потрібну капсулу: щодня чи прямо зараз.',
-          hero: 'tim',
-          bins: [
-            { id: 'habit', icon: '🔁', label: 'EVERY DAY', color: 'sky', wrong: 'Тут є «every…», «on Saturdays» — це повторюється. Це звичка!' },
-            { id: 'now', icon: '⏱️', label: 'NOW', color: 'rose', wrong: '«Look!», «Shh!», «now» — це відбувається прямо зараз!' }
-          ],
-          items: [
-            { emoji: '🪥', en: 'He brushes his teeth every morning.', bin: 'habit' },
-            { emoji: '🏃‍♀️', en: 'Look! She is running!', bin: 'now' },
-            { emoji: '🚌', en: 'The bus comes at 8:15.', bin: 'habit' },
-            { emoji: '👶', en: 'Shh! The baby is sleeping.', bin: 'now' },
-            { emoji: '⚽', en: 'We play football on Saturdays.', bin: 'habit' },
-            { emoji: '🐶', en: 'Look! The dog is eating my ice cream!', bin: 'now' },
-            { emoji: '📚', en: 'I read books every evening.', bin: 'habit' },
-            { emoji: '🌧️', en: 'It is raining now.', bin: 'now' }
+          caption: 'Макс думає українською, а пише англійською.',
+          bg: 'room',
+          actors: [{ hero: 'max' }, { prop: 'guitar-case', name: 'гітара в чохлі' }],
+          bubbles: [
+            { by: 0, uk: 'Я граю на гітарі.', think: true },
+            { by: 0, en: "I'm playing the guitar." }
           ]
         },
         {
           type: 'panel',
-          caption: 'Тепер — до замороженого пекаря.',
-          bg: 'bakery',
-          actors: [{ hero: 'tim' }, { emoji: '🧑‍🍳', frozen: true }],
-          bubbles: [{ by: 0, en: 'What does he do every day?' }]
+          caption: 'Лео виходить із чату.',
+          bg: 'chat',
+          actors: [{ hero: 'max' }, { hero: 'leo', name: 'Лео · не в мережі', away: true }],
+          bubbles: [
+            { by: 1, en: 'Oh, now? OK! Text me later.', uk: 'О, зараз? Гаразд! Напиши мені пізніше.' },
+            { by: 0, uk: 'Чому він пішов?', think: true }
+          ]
         },
         {
-          type: 'pick',
-          title: 'Розморозь мешканців',
-          voice: 'Обери, що мешканець робить щодня. Тоді лід розтане!',
+          type: 'panel',
+          caption: 'Соня читає чат. Ось що уявив Лео:',
+          bg: 'room',
+          actors: [{ hero: 'max' }, { hero: 'sonya' }],
+          bubbles: [
+            { by: 1, uk: 'Він подумав, що ти граєш просто в цю мить.', picture: '🧑‍🦱🎸🎶' },
+            { by: 0, uk: 'Але ж я мав на увазі, що взагалі граю!' }
+          ]
+        },
+        {
+          type: 'contrast',
+          title: 'Одне «я граю» — два речення',
+          intro: 'Українською «я граю» підходить для обох ситуацій. Англійською треба вибрати.',
+          sides: [
+            {
+              label: 'Взагалі',
+              icon: '🧑‍🦱💬',
+              scene: 'Гітара в чохлі. Макс розповідає про себе.',
+              en: 'I play the guitar.',
+              mark: 'play',
+              uk: 'Це моє захоплення.'
+            },
+            {
+              label: 'У цю мить',
+              icon: '🧑‍🦱🎸🎶',
+              scene: 'Гітара в руках. Макс грає.',
+              en: "I'm playing the guitar.",
+              mark: "'m playing",
+              uk: 'Я роблю це саме тепер.'
+            }
+          ],
+          outro: 'Час, який каже «так буває взагалі», називається Present Simple.'
+        },
+        {
+          type: 'panel',
+          caption: 'Соня теж хоче написати Лео. Ось як вона думає.',
+          bg: 'room',
+          actors: [{ hero: 'sonya' }, { emoji: '🛹', name: 'біля дверей', small: true }],
+          bubbles: [
+            { by: 0, uk: '«Ми з друзями катаємося на скейті». Ми катаємося в цю мить? Ні, я сиджу тут.', think: true },
+            { by: 0, uk: 'Це наше захоплення, тобто взагалі.', think: true },
+            { by: 0, en: 'We skate.', uk: 'Ми катаємося на скейті.' }
+          ]
+        },
+        {
+          type: 'situation',
+          title: 'Допоможи Максові',
+          voice: 'Перший крок уже зроблено. Обери речення для Лео.',
+          hero: 'max',
           items: [
             {
-              emoji: '🧑‍🍳',
-              name: 'Пекар',
-              options: ['I bake bread every day.', 'I am baking bread now.'],
-              explain: '«now» — це прямо зараз. Лід тане тільки від звички: every day.'
-            },
-            {
-              emoji: '📮',
-              name: 'Листоноша',
-              options: ['I bring letters every morning.', 'I am bringing letters now.'],
-              explain: 'Every morning — щоранку, це звичка • • •.'
-            },
-            {
-              emoji: '👩‍🏫',
-              name: 'Вчителька',
-              options: ['I teach children every day.', 'I am teaching now.'],
-              explain: 'Every day — щодня. Обирай речення зі звичкою.'
-            },
-            {
-              emoji: '🧑‍🚒',
-              name: 'Пожежник',
-              options: ['I help people every day.', 'I am helping a cat now.'],
-              explain: '«now» — це одна мить. Потрібне те, що повторюється.'
-            },
-            {
-              emoji: '🐕',
-              name: 'Пес Рекс',
-              options: ['I walk in the park every evening.', 'I am walking in the park now.'],
-              explain: 'Every evening — щовечора, звичка • • •.'
+              emoji: '📓',
+              situation: 'Макс хоче написати: «Я малюю комікси». Альбом закритий. У цю мить він не малює, а розповідає про себе. Отже…',
+              options: ['I draw comics.', "I'm drawing comics."],
+              good: 'Так. Це захоплення Макса, тобто взагалі.',
+              explain: 'Лео подумає, що олівець у Макса в руці. Але Макс розповідає про захоплення. Запитай себе: це взагалі чи в цю мить?',
+              words: [{ en: 'draw', uk: 'малювати' }]
             }
           ]
         },
         {
           type: 'panel',
-          caption: 'На даху з’являється Глючок.',
-          bg: 'roof',
-          effect: 'glitch',
-          actors: [{ hero: 'glitch' }, { hero: 'tim' }],
+          caption: 'Лео знову в мережі.',
+          bg: 'chat',
+          actors: [{ hero: 'max' }, { hero: 'sonya' }, { hero: 'leo', name: 'Лео · у мережі' }],
           bubbles: [
-            { by: 0, en: 'Look! I am running now! Ha-ha!', shout: true },
-            { by: 1, en: 'That is NOW. Not a habit!' }
+            { by: 0, en: 'I play the guitar. I draw comics.', uk: 'Я граю на гітарі. Я малюю комікси.' },
+            { by: 2, en: 'Cool! I play the drums!', uk: 'Круто! Я граю на барабанах!', picture: '🥁' },
+            { by: 1, uk: 'О, тепер у вас майже гурт.' }
           ]
         },
         {
-          type: 'panel',
-          caption: 'На допомогу прилітає Спарк.',
-          bg: 'sky',
-          actors: [{ hero: 'spark' }, { hero: 'tim' }],
-          bubbles: [{ by: 0, en: 'Catch the habit words, Tim!' }]
+          type: 'situation',
+          title: 'Що ти скажеш?',
+          voice: 'Уяви ситуацію й обери речення, яке зрозуміють правильно.',
+          hero: 'sonya',
+          items: [
+            {
+              emoji: '🏊',
+              situation: 'Новий знайомий питає про твої захоплення. Ти ходиш у басейн.',
+              options: ['I swim.', "I'm swimming."],
+              good: 'Так. Ти розповідаєш про захоплення, тобто взагалі.',
+              explain: 'Так він подумає, що ти у воді. А ти розповідаєш про захоплення, тобто взагалі. Запитай себе: я роблю це просто тепер?',
+              words: [{ en: 'swim', uk: 'плавати' }]
+            },
+            {
+              emoji: '⌚',
+              situation: 'Мама дзвонить на твій водонепроникний годинник. Вона чує плескіт.',
+              options: ["I'm swimming.", 'I swim.'],
+              good: 'Так. Мама розуміє, що ти у воді в цю мить.',
+              explain: 'Так мама почує лише, що ти взагалі плаваєш. А треба пояснити плескіт. Запитай себе: що відбувається в цю мить?',
+              words: [{ en: 'swim', uk: 'плавати' }]
+            },
+            {
+              emoji: '🐟',
+              situation: 'Друг готує вечерю на всіх і питає, чи підійде тобі риба.',
+              options: ['I eat fish.', "I'm eating fish."],
+              good: 'Так. Друг питає, що ти їси взагалі.',
+              explain: 'Так виходить, що риба вже в тебе на виделці. А друг питає, що ти їси взагалі. Запитай себе: це про мене загалом чи про цю мить?',
+              words: [
+                { en: 'eat', uk: 'їсти' },
+                { en: 'fish', uk: 'риба' }
+              ]
+            },
+            {
+              emoji: '📞',
+              situation: 'Тобі дзвонять, а в тебе повний рот. На тарілці риба.',
+              options: ["I'm eating fish.", 'I eat fish.'],
+              good: 'Так. Це пояснює, чому ти говориш нерозбірливо в цю мить.',
+              explain: 'Так ти кажеш, що риба взагалі є у твоєму меню. А треба пояснити, чому ти говориш нерозбірливо. Запитай себе: що я роблю в цю мить?',
+              words: [
+                { en: 'eat', uk: 'їсти' },
+                { en: 'fish', uk: 'риба' }
+              ]
+            }
+          ]
         },
         {
-          type: 'catch',
-          title: 'Сітка для слів-підказок',
-          voice: 'Лови тільки слова звичок! Слова про «зараз» не чіпай.',
-          good: ['always', 'usually', 'every day', 'often', 'on Mondays', 'never', 'every week', 'sometimes'],
-          bad: ['now', 'right now', 'at the moment', 'Look!', 'Listen!'],
-          goal: 6,
-          seconds: 40,
-          wrong: 'Ха! Це слово про «зараз»!'
+          type: 'situation',
+          title: 'Що має на увазі Лео?',
+          voice: 'Прочитай повідомлення Лео й обери, що він хотів сказати.',
+          hero: 'leo',
+          items: [
+            {
+              emoji: '💬',
+              quote: 'My sisters sing.',
+              options: ['Вони співають у шкільному хорі.', 'Вони співають за стіною й заважають Лео спати.'],
+              good: 'Так. Sing каже, що так буває взагалі.',
+              explain: 'Про спів за стіною Лео написав би «My sisters are singing». Sing каже, що так буває взагалі. Подивись на форму дієслова: що вона повідомляє?',
+              words: [
+                { en: 'sisters', uk: 'сестри' },
+                { en: 'sing', uk: 'співати' }
+              ]
+            },
+            {
+              emoji: '💬',
+              quote: 'My neighbours are dancing.',
+              options: ['У Лео над головою трясеться стеля.', 'Сусіди ходять до танцювальної студії.'],
+              good: 'Так. Are dancing каже, що вони танцюють у цю мить.',
+              explain: 'Про студію Лео написав би «My neighbours dance». Are dancing каже, що вони танцюють у цю мить. Подивись на форму дієслова: що вона повідомляє?',
+              words: [
+                { en: 'neighbours', uk: 'сусіди' },
+                { en: 'dance', uk: 'танцювати' }
+              ]
+            }
+          ]
         },
         {
-          type: 'panel',
-          caption: 'Бі знає секрет: підказок буває й не видно.',
-          bg: 'street',
-          actors: [{ hero: 'bee' }, { emoji: '🐟', dots: true }],
-          bubbles: [{ by: 0, en: 'Fish swim. It is a fact!' }]
-        },
-        {
-          type: 'sort',
-          title: 'Правда про світ',
-          voice: 'Факти — це теж Present Simple. Правда чи неправда?',
-          hero: 'bee',
-          bins: [
-            { id: 'false', icon: '❌', label: 'НЕПРАВДА', color: 'rose', wrong: 'Ха! Це неправда.' },
-            { id: 'true', icon: '✅', label: 'ПРАВДА', color: 'emerald', wrong: 'Насправді це правда! Це факт про світ.' }
+          type: 'write',
+          title: 'Напиши Лео про себе',
+          voice: 'Обери дві теми. До кожної напиши одне речення, що починається з I або We.',
+          hero: 'max',
+          topics: [
+            {
+              id: 'music',
+              icon: '🎧',
+              label: 'Музика',
+              words: [
+                { en: 'play the guitar', uk: 'грати на гітарі' },
+                { en: 'sing', uk: 'співати' },
+                { en: 'dance', uk: 'танцювати' }
+              ]
+            },
+            {
+              id: 'sport',
+              icon: '🏀',
+              label: 'Спорт',
+              words: [
+                { en: 'play basketball', uk: 'грати в баскетбол' },
+                { en: 'swim', uk: 'плавати' },
+                { en: 'skate', uk: 'кататися на скейті' }
+              ]
+            },
+            {
+              id: 'games',
+              icon: '🎮',
+              label: 'Ігри',
+              words: [
+                { en: 'play chess', uk: 'грати в шахи' },
+                { en: 'play video games', uk: 'грати у відеоігри' }
+              ]
+            },
+            {
+              id: 'food',
+              icon: '🍝',
+              label: 'Їжа',
+              words: [
+                { en: 'cook', uk: 'готувати' },
+                { en: 'eat', uk: 'їсти' }
+              ]
+            },
+            {
+              id: 'friends',
+              icon: '👥',
+              label: 'Друзі',
+              words: [
+                { en: 'watch films', uk: 'дивитися фільми' },
+                { en: 'play', uk: 'грати' }
+              ]
+            },
+            {
+              id: 'own',
+              icon: '✏️',
+              label: 'Своя тема',
+              words: [
+                { en: 'read', uk: 'читати' },
+                { en: 'draw', uk: 'малювати' },
+                { en: 'watch', uk: 'дивитися' }
+              ]
+            }
           ],
-          items: [
-            { emoji: '🐟', en: 'Fish swim.', bin: 'true' },
-            { emoji: '🐈', en: 'Cats bark.', bin: 'false', after: 'Cats meow!' },
-            { emoji: '🐧', en: 'Penguins fly.', bin: 'false', after: 'Penguins swim!' },
-            { emoji: '🐄', en: 'Cows give milk.', bin: 'true' },
-            { emoji: '🐝', en: 'Bees make honey.', bin: 'true', after: "That's me!" },
-            { emoji: '🐒', en: 'Monkeys eat stones.', bin: 'false', after: 'Monkeys eat bananas!' }
-          ]
-        },
-        {
-          type: 'quiz',
-          title: 'Без підказок',
-          voice: 'Тут немає слів-підказок. Подумай: це звичка, факт чи прямо зараз?',
-          hero: 'bee',
-          items: [
-            { emoji: '💧', prompt: 'Water ___ at 100 °C.', options: ['boils', 'is boiling', 'boil'], explain: 'Це факт, він правдивий завжди.' },
-            { emoji: '🔔', prompt: 'Our lessons ___ at 8:30.', options: ['start', 'are starting', 'starts'], explain: 'Розклад — Present Simple. Lessons = they → start.' },
-            { emoji: '🍫', prompt: 'I ___ chocolate. It is my favourite!', options: ['love', 'am loving', 'loves'], explain: 'Те, що ти любиш, — це факт про тебе.' },
-            { emoji: '👶', prompt: 'Shh! The baby ___.', options: ['is sleeping', 'sleeps', 'sleep'], explain: '«Shh!» — малюк спить прямо зараз ⏱️.' }
-          ]
-        },
-        {
-          type: 'panel',
-          caption: 'Глючок тікає до Містера Зараз!',
-          bg: 'villain',
-          effect: 'glitch',
-          actors: [{ hero: 'tim' }, { hero: 'glitch' }],
-          bubbles: [
-            { by: 0, en: 'Stop, Glitch!', shout: true },
-            { by: 1, en: 'Answer fast! Ha-ha!' }
-          ]
-        },
-        {
-          type: 'quiz',
-          title: 'Злови Глючка!',
-          voice: 'Кожна правильна відповідь — удар по Глючку!',
-          hero: 'tim',
-          boss: 'glitch',
-          items: [
-            { emoji: '🏫', prompt: 'Tim ___ to school every day.', options: ['goes', 'is going', 'go'], explain: 'Every day — звичка.' },
-            { emoji: '👾', prompt: 'Look! The Glitch ___ away!', options: ['is running', 'runs', 'run'], explain: '«Look!» — це прямо зараз ⏱️.' },
-            { emoji: '🥖', prompt: 'The baker ___ bread every morning.', options: ['bakes', 'is baking', 'bake'], explain: 'Every morning — звичка.' }
-          ]
-        },
-        {
-          type: 'panel',
-          caption: 'Місто знову живе за розкладом. Але Містер Зараз ще на волі…',
-          bg: 'sunrise',
-          effect: 'thaw',
-          actors: [{ emoji: '🧑‍🍳', dots: true }, { hero: 'tim', dots: true }, { emoji: '🐕', dots: true }],
-          bubbles: [{ by: 0, en: 'Thank you, Tim! We are free!' }]
+          sample: {
+            en: 'I cook pasta.',
+            reason: 'Я пишу саме так, бо розповідаю, що роблю взагалі, а не в цю мить.'
+          }
         },
         {
           type: 'reward',
-          card: 'tim',
-          title: 'Картка героя: Тім Таймер',
-          text: 'Тепер ти бачиш • • •: звичка, факт і розклад — це Present Simple.'
+          heading: 'Готово!',
+          icon: '💬',
+          title: 'Запитай себе: це взагалі чи в цю мить?',
+          text: "Взагалі → I play. У цю мить → I'm playing."
         }
       ]
     },

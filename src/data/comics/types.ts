@@ -1,7 +1,7 @@
 // Комікси для вивчення часів: короткі кадри з бульбашками (англійською, з озвучкою) чергуються
 // з інтерактивними «місіями». Українською лише підписи кадрів та підказки до вправ.
 
-export type HeroId = 'tim' | 'spark' | 'dobot' | 'bee' | 'mrnow' | 'glitch'
+export type HeroId = 'tim' | 'spark' | 'dobot' | 'bee' | 'mrnow' | 'glitch' | 'max' | 'sonya' | 'leo'
 
 export interface Hero {
   id: HeroId
@@ -16,7 +16,7 @@ export interface Hero {
   catchphrase: string
 }
 
-export type SceneBg = 'sunrise' | 'street' | 'bakery' | 'frozen' | 'roof' | 'villain' | 'sky' | 'school' | 'garden' | 'station' | 'forge'
+export type SceneBg = 'sunrise' | 'street' | 'bakery' | 'frozen' | 'roof' | 'villain' | 'sky' | 'school' | 'garden' | 'station' | 'forge' | 'room' | 'chat'
 export type SceneEffect = 'glitch' | 'ray' | 'thaw' | 'flash'
 
 // Персонаж у кадрі: герой коміксу або мешканець міста (просто емодзі)
@@ -28,12 +28,23 @@ export interface Actor {
   // світяться • • • — символ Present Simple: дія повторюється
   dots?: boolean
   small?: boolean
+  // намальований предмет, для якого немає емодзі
+  prop?: 'guitar-case'
+  // співрозмовник вийшов із мережі
+  away?: boolean
 }
 
 export interface Bubble {
   // індекс персонажа в scene.actors
   by: number
-  en: string
+  // англійська репліка; без неї герой говорить українською (uk)
+  en?: string
+  // переклад під англійською реплікою або сама українська репліка
+  uk?: string
+  // думка героя, а не слова вголос
+  think?: boolean
+  // що герой уявляє: емодзі великим розміром
+  picture?: string
   shout?: boolean
 }
 
@@ -172,8 +183,49 @@ export interface AudioStep {
   items: { emoji: string; right: string; wrong: string; explain: string }[]
 }
 
+// Правило через контраст: одна українська фраза — два англійські речення
+export interface ContrastStep {
+  type: 'contrast'
+  title: string
+  intro: string
+  // mark — частина речення, яку виділяємо
+  sides: { label: string; icon: string; scene: string; en: string; mark: string; uk: string }[]
+  outro: string
+}
+
+// Обрати речення за змістом ситуації (situation) або зрозуміти чуже речення (quote).
+// У options перший варіант правильний; explain — як зрозуміють помилку і що спитати в себе
+export interface SituationStep {
+  type: 'situation'
+  title: string
+  voice: string
+  hero: HeroId
+  items: {
+    emoji: string
+    situation?: string
+    quote?: string
+    options: [string, string]
+    good: string
+    explain: string
+    words?: { en: string; uk: string }[]
+  }[]
+}
+
+// Два власні речення й пояснення вибору своїми словами
+export interface WriteStep {
+  type: 'write'
+  title: string
+  voice: string
+  hero: HeroId
+  topics: { id: string; icon: string; label: string; words: { en: string; uk: string }[] }[]
+  sample: { en: string; reason: string }
+}
+
 export interface RewardStep {
   type: 'reward'
+  // заголовок і значок замість «Місію виконано!» та 🦸
+  heading?: string
+  icon?: string
   card?: HeroId
   title: string
   text: string
@@ -194,6 +246,9 @@ export type ComicStep =
   | ZapStep
   | InputStep
   | AudioStep
+  | ContrastStep
+  | SituationStep
+  | WriteStep
   | RewardStep
 
 export interface Episode {
@@ -204,6 +259,8 @@ export interface Episode {
   icon: string
   // навичка з розділу «Часи»: після епізоду записуємо її в план повторення
   skillId?: string
+  // герої на обкладинці; типово — загін Every Day
+  heroes?: HeroId[]
   steps: ComicStep[]
 }
 

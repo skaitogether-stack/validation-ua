@@ -66,5 +66,38 @@ export const HEROES: Record<HeroId, Hero> = {
     text: 'text-fuchsia-800',
     power: 'Псує речення й підсовує «зараз» замість звички.',
     catchphrase: 'Ha-ha! Catch me!'
+  },
+  max: {
+    id: 'max',
+    name: 'Макс',
+    emoji: '🧑‍🦱',
+    badge: '📱',
+    ring: 'ring-indigo-500',
+    bg: 'bg-indigo-100',
+    text: 'text-indigo-800',
+    power: 'Грає на гітарі й малює комікси.',
+    catchphrase: 'I play the guitar.'
+  },
+  sonya: {
+    id: 'sonya',
+    name: 'Соня',
+    emoji: '👩‍🦰',
+    badge: '🎒',
+    ring: 'ring-rose-500',
+    bg: 'bg-rose-100',
+    text: 'text-rose-800',
+    power: 'Катається на скейті й легко пояснює складне.',
+    catchphrase: 'We skate.'
+  },
+  leo: {
+    id: 'leo',
+    name: 'Лео',
+    emoji: '👱‍♂️',
+    badge: '🌍',
+    ring: 'ring-emerald-500',
+    bg: 'bg-emerald-100',
+    text: 'text-emerald-800',
+    power: 'Живе в Ірландії, грає на барабанах.',
+    catchphrase: 'I play the drums.'
   }
 }
