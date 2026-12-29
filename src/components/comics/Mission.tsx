@@ -6,13 +6,25 @@ import { HeroAvatar, SpeakButton } from './Panel'
 import s from './comic.module.css'
 
 // Рамка інтерактивної місії: герой, назва й озвучена українська інструкція
-export function MissionFrame({ title, voice, hero, children }: { title: string; voice?: string; hero: HeroId; children: ReactNode }) {
+export function MissionFrame({
+  title,
+  voice,
+  hero,
+  kicker = 'Місія',
+  children
+}: {
+  title: string
+  voice?: string
+  hero: HeroId
+  kicker?: string
+  children: ReactNode
+}) {
   return (
     <div className={`${s.panel} bg-white p-4 sm:p-5`}>
       <div className="mb-4 flex items-center gap-3">
         <HeroAvatar id={hero} size="sm" />
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-black uppercase tracking-widest text-rose-600">Місія</div>
+          <div className="text-xs font-black uppercase tracking-widest text-rose-600">{kicker}</div>
           <div className="text-xl font-black text-gray-900">{title}</div>
         </div>
         {voice && <SpeakButton parts={[{ text: voice, lang: 'uk' }]} />}
@@ -47,9 +59,10 @@ export function Feedback({ feedback }: { feedback: FeedbackState | null }) {
   )
 }
 
-export function NextButton({ onClick, children = 'Далі ▶' }: { onClick: () => void; children?: ReactNode }) {
+// autoFocus прокручує сторінку до кнопки, тому на довгих екранах для читання його вимикаємо
+export function NextButton({ onClick, children = 'Далі ▶', autoFocus = true }: { onClick: () => void; children?: ReactNode; autoFocus?: boolean }) {
   return (
-    <button autoFocus onClick={onClick} className={`${s.btn} rounded-2xl bg-yellow-300 px-6 py-3 text-lg font-black text-gray-900 hover:bg-yellow-200`}>
+    <button autoFocus={autoFocus} onClick={onClick} className={`${s.btn} rounded-2xl bg-yellow-300 px-6 py-3 text-lg font-black text-gray-900 hover:bg-yellow-200`}>
       {children}
     </button>
   )
