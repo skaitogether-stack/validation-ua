@@ -1,22 +1,20 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { HEROES, type HeroId } from '../../data/comics'
+import type { HeroId } from '../../data/comics'
 import { HeroAvatar, SpeakButton } from './Panel'
 import s from './comic.module.css'
 
-// Рамка інтерактивної місії: герой, назва й озвучена українська інструкція
+// Рамка вправи: герой, назва й озвучена українська інструкція
 export function MissionFrame({
   title,
   voice,
   hero,
-  kicker = 'Місія',
   children
 }: {
   title: string
   voice?: string
   hero: HeroId
-  kicker?: string
   children: ReactNode
 }) {
   return (
@@ -24,12 +22,12 @@ export function MissionFrame({
       <div className="mb-4 flex items-center gap-3">
         <HeroAvatar id={hero} size="sm" />
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-black uppercase tracking-widest text-rose-600">{kicker}</div>
+          <div className="text-xs font-black uppercase tracking-widest text-rose-600">Вправа</div>
           <div className="text-xl font-black text-gray-900">{title}</div>
         </div>
         {voice && <SpeakButton parts={[{ text: voice, lang: 'uk' }]} />}
       </div>
-      {voice && <p className="mb-4 text-sm text-gray-600">{voice}</p>}
+      {voice && <p className="mb-4 text-base text-gray-700">{voice}</p>}
       {children}
     </div>
   )
@@ -38,21 +36,20 @@ export function MissionFrame({
 export interface FeedbackState {
   good: boolean
   text: string
-  hero?: HeroId
+  hero: HeroId
 }
 
-// Реакція героя на відповідь: на помилку сміється Глючок, а не червоний хрестик
+// Реакція героя на відповідь: на помилку — пояснення, а не хрестик
 export function Feedback({ feedback }: { feedback: FeedbackState | null }) {
   if (!feedback) return <div className="min-h-16" />
-  const hero = feedback.hero ?? (feedback.good ? 'tim' : 'glitch')
   return (
     <div
       key={feedback.text + feedback.good}
-      className={`${s.pop} mt-4 flex min-h-16 items-center gap-3 rounded-2xl border-[3px] border-gray-900 p-3 ${feedback.good ? 'bg-emerald-100' : 'bg-fuchsia-100'}`}
+      className={`${s.pop} mt-4 flex min-h-16 items-center gap-3 rounded-2xl border-[3px] border-gray-900 p-3 ${feedback.good ? 'bg-emerald-100' : 'bg-amber-100'}`}
     >
-      <HeroAvatar id={hero} size="sm" />
+      <HeroAvatar id={feedback.hero} size="sm" />
       <div className="text-base font-bold text-gray-900">
-        <span className="mr-1">{feedback.good ? '🎉' : HEROES[hero].id === 'glitch' ? '😜' : '🤔'}</span>
+        <span className="mr-1">{feedback.good ? '👍' : '🤔'}</span>
         {feedback.text}
       </div>
     </div>

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import type { Comic } from '../../data/comics'
+import { HEROES, type Comic } from '../../data/comics'
 import { useComicProgress } from '../../lib/comics/progress'
 import { Stars } from './Mission'
 import { HeroAvatar } from './Panel'
@@ -22,7 +22,7 @@ export function ComicHome({ comic, tenseTitle }: { comic: Comic; tenseTitle: str
         <h1 className={`${s.comicTitle} relative text-4xl text-yellow-300 sm:text-5xl`}>{comic.title}</h1>
         <p className="relative max-w-md text-base font-bold text-white">{comic.tagline}</p>
         <div className="relative flex gap-3">
-          {(['tim', 'spark', 'dobot', 'bee'] as const).map(id => (
+          {Object.values(HEROES).map(({ id }) => (
             <HeroAvatar key={id} id={id} />
           ))}
         </div>
@@ -61,7 +61,7 @@ export function ComicHome({ comic, tenseTitle }: { comic: Comic; tenseTitle: str
         ))}
       </div>
 
-      <p className="mt-6 text-center text-sm text-gray-500">🔊 Кожну репліку можна послухати. Автоозвучку можна вимкнути кнопкою вгорі епізоду.</p>
+      <p className="mt-6 text-center text-sm text-gray-500">🔊 Кожну англійську репліку можна послухати. Автоозвучку можна вимкнути кнопкою вгорі епізоду.</p>
     </main>
   )
 }

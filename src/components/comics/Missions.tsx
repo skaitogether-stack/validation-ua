@@ -1,330 +1,152 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import { HEROES, type CatchStep, type FindStep, type MeetStep, type PickStep, type PowerStep, type QuizStep } from '../../data/comics'
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { HEROES, type ContrastStep, type InputStep, type MeetStep, type SituationStep, type WriteStep } from '../../data/comics'
 import { shuffle } from '../../lib/tenses/check'
 import { speak } from '../../lib/comics/speech'
+import { checkSentence } from '../../lib/comics/writing'
 import { Feedback, MissionFrame, NextButton, type FeedbackState } from './Mission'
-import { BG, HeroAvatar, SpeakButton } from './Panel'
+import { HeroAvatar, Marked, SpeakButton } from './Panel'
 import s from './comic.module.css'
+
+// Кроки епізодів: знайомство, контраст, вибір за ситуацією, форма дієслова, власні речення.
+// Обґрунтування — .claude/skills/explain-for-teens
 
 type Done = (mistakes: number) => void
 
-// ---------- Знайди • • • ----------
-
-export function FindMission({ step, onDone }: { step: FindStep; onDone: Done }) {
-  const [found, setFound] = useState<number[]>([])
-  const all = found.length === step.scenes.length
-
-  return (
-    <MissionFrame title={step.title} voice={step.voice} hero="tim">
-      <div className="grid grid-cols-2 gap-3">
-        {step.scenes.map((scene, k) => {
-          const isFound = found.includes(k)
-          return (
-            <div key={k} className={`${s.panel} ${s.halftone} ${BG[scene.bg]} relative aspect-[4/3] !shadow-[3px_3px_0_#111]`}>
-              <span className="absolute inset-0 flex items-center justify-center text-6xl">{scene.emoji}</span>
-              <button
-                aria-label="Три точки"
-                onClick={() => {
-                  if (!isFound) setFound([...found, k])
-                  speak(scene.en)
-                }}
-                style={{ left: `${scene.x}%`, top: `${scene.y}%` }}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full px-2 py-1 text-xl font-black ${
-                  isFound ? `${s.dots} bg-white/80` : 'text-sky-700/35 hover:text-sky-700/60'
-                }`}
-              >
-                • • •
-              </button>
-              {isFound && (
-                <div className={`${s.pop} absolute bottom-1 left-1 right-1 rounded-md border-2 border-gray-900 bg-white px-1 text-center text-xs font-bold text-gray-900 sm:text-sm`}>
-                  {scene.en}
-                </div>
-              )}
-            </div>
-          )
-        })}
-      </div>
-      <div className="mt-3 text-center text-lg font-black text-sky-700">
-        Знайдено: {found.length} / {step.scenes.length}
-      </div>
-      {all && (
-        <div className="mt-3 text-center">
-          <NextButton onClick={() => onDone(0)} />
-        </div>
-      )}
-    </MissionFrame>
-  )
+// Завдання з помилкою повертається трохи пізніше
+function requeue<T>(queue: T[], wrong: boolean): T[] {
+  const rest = queue.slice(1)
+  if (!wrong) return rest
+  const at = Math.min(rest.length, 2)
+  return [...rest.slice(0, at), queue[0], ...rest.slice(at)]
 }
 
 // ---------- Знайомство з героями ----------
 
-export function MeetMission({ step, onDone }: { step: MeetStep; onDone: Done }) {
-  const [open, setOpen] = useState<string[]>([])
+export function MeetCard({ step }: { step: MeetStep }) {
   return (
-    <MissionFrame title={step.title} voice="Торкнись кожного героя, щоб дізнатися його суперсилу." hero="tim">
-      <div className="grid grid-cols-2 gap-3">
-        {step.heroes.map(id => {
-          const hero = HEROES[id]
-          const isOpen = open.includes(id)
-          return (
-            <button
-              key={id}
-              onClick={() => {
-                if (!isOpen) setOpen([...open, id])
-                speak(hero.catchphrase)
-              }}
-              className={`${s.btn} flex flex-col items-center rounded-2xl p-3 text-center ${isOpen ? hero.bg : 'bg-white hover:bg-gray-50'}`}
-            >
-              <HeroAvatar id={id} />
-              <div className="mt-2 text-lg font-black text-gray-900">{hero.name}</div>
-              {isOpen ? (
-                <div className={s.pop}>
-                  <div className={`mt-1 text-sm font-extrabold ${hero.text}`}>«{hero.catchphrase}»</div>
-                  <div className="mt-1 text-xs text-gray-700">{hero.power}</div>
-                </div>
-              ) : (
-                <div className="mt-1 text-2xl">❓</div>
-              )}
-            </button>
-          )
-        })}
-      </div>
-      {open.length === step.heroes.length && (
-        <div className="mt-4 text-center">
-          <NextButton onClick={() => onDone(0)} />
-        </div>
-      )}
-    </MissionFrame>
-  )
-}
-
-// ---------- Суперсила (правило) ----------
-
-export function PowerCard({ step, onDone }: { step: PowerStep; onDone: () => void }) {
-  const hero = HEROES[step.hero]
-  return (
-    <div className={`${s.panel} ${hero.bg} p-5`}>
-      <div className="flex items-center gap-4">
-        <HeroAvatar id={step.hero} size="lg" />
-        <div>
-          <div className="text-xs font-black uppercase tracking-widest text-gray-700">Суперсила</div>
-          <div className="text-2xl font-black text-gray-900">{step.title}</div>
-        </div>
-      </div>
-      <div className="mt-4 grid gap-2">
-        {step.lines.map(line => (
-          <div key={line.text} className="flex items-center gap-3 rounded-xl border-[3px] border-gray-900 bg-white px-3 py-2">
-            <span className="text-3xl">{line.icon}</span>
-            <span className="text-base font-bold text-gray-900">{line.text}</span>
+    <div className={`${s.panel} bg-white p-4 sm:p-5`}>
+      <h2 className="text-2xl font-black text-gray-900">{step.title}</h2>
+      <div className="mt-4 grid gap-3">
+        {step.heroes.map(id => (
+          <div key={id} className={`flex items-center gap-4 rounded-2xl border-[3px] border-gray-900 p-3 ${HEROES[id].bg}`}>
+            <HeroAvatar id={id} />
+            <div>
+              <div className="text-lg font-black text-gray-900">{HEROES[id].name}</div>
+              <div className="text-base text-gray-800">{HEROES[id].bio}</div>
+            </div>
           </div>
         ))}
-      </div>
-      <div className="mt-4 grid gap-2">
-        {step.examples.map(ex => (
-          <div key={ex.en} className="flex items-center gap-2">
-            <SpeakButton parts={ex.en} />
-            <span className="text-lg font-extrabold text-gray-900">{ex.en}</span>
-            <span className="text-sm text-gray-600">— {ex.ua}</span>
-          </div>
-        ))}
-      </div>
-      <div className="mt-5 text-center">
-        <NextButton onClick={onDone}>Зрозуміло! ▶</NextButton>
       </div>
     </div>
   )
 }
 
-// ---------- Розморозь мешканця ----------
+// ---------- Правило: два значення поруч ----------
 
-export function PickMission({ step, onDone }: { step: PickStep; onDone: Done }) {
-  const [queue, setQueue] = useState(step.items)
-  const [options, setOptions] = useState(() => shuffle(step.items[0].options))
-  const [mistakes, setMistakes] = useState(0)
-  const [feedback, setFeedback] = useState<FeedbackState | null>(null)
-  const [state, setState] = useState<'ask' | 'thawed'>('ask')
-  const [shake, setShake] = useState(0)
-  const [freed, setFreed] = useState<string[]>([])
-
-  const current = queue[0]
-
-  const choose = (option: string) => {
-    if (state !== 'ask') return
-    if (option === current.options[0]) {
-      setState('thawed')
-      setFreed([...freed, current.emoji])
-      setFeedback({ good: true, text: `Лід розтанув! ${option}` })
-      speak(option)
-    } else {
-      setMistakes(m => m + 1)
-      setShake(k => k + 1)
-      setFeedback({ good: false, text: current.explain })
-    }
-  }
-
-  const next = () => {
-    const rest = queue.slice(1)
-    if (rest.length === 0) return onDone(mistakes)
-    setQueue(rest)
-    setOptions(shuffle(rest[0].options))
-    setState('ask')
-    setFeedback(null)
-  }
-
+export function ContrastCard({ step }: { step: ContrastStep }) {
   return (
-    <MissionFrame title={step.title} voice={step.voice} hero="tim">
-      <div className="mb-3 flex justify-center gap-2 text-3xl">
-        {step.items.map(item => (
-          <span key={item.emoji} className={freed.includes(item.emoji) ? '' : 'opacity-30 grayscale'}>
-            {item.emoji}
-          </span>
+    <div className={`${s.panel} bg-white p-4 sm:p-5`}>
+      <h2 className="text-2xl font-black text-gray-900">{step.title}</h2>
+      <p className="mt-2 text-base font-semibold text-gray-800">{step.intro}</p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {step.sides.map(side => (
+          <div key={side.en} className="rounded-2xl border-[3px] border-gray-900 bg-sky-50 p-4">
+            <div className="text-lg font-black text-gray-900">{side.label}</div>
+            <div className="my-2 text-5xl" aria-hidden>
+              {side.icon}
+            </div>
+            <div className="text-base text-gray-800">{side.scene}</div>
+            <div className="mt-3 flex items-center gap-2">
+              <span className="flex-1 text-xl font-extrabold text-gray-900">
+                <Marked text={side.en} mark={side.mark} />
+              </span>
+              <SpeakButton parts={side.en} />
+            </div>
+            <div className="text-base text-gray-700">{side.uk}</div>
+          </div>
         ))}
       </div>
-      <div className={`${s.panel} ${s.halftone} ${state === 'thawed' ? BG.sunrise : BG.frozen} flex flex-col items-center p-4`}>
-        <div className="relative my-2" key={`${current.emoji}-${shake}`}>
-          <div className={state === 'thawed' ? s.pop : `${s.frozen} ${shake ? s.shake : ''}`}>
-            <span className="text-8xl">{current.emoji}</span>
-          </div>
-          {state === 'ask' && (
-            <>
-              <span className={s.ice} />
-              <span className="absolute -right-3 -top-3 text-3xl">❄️</span>
-            </>
-          )}
-          {state === 'thawed' && <span className={`${s.dots} absolute -top-7 left-0 right-0 text-center text-xl font-black`}>• • •</span>}
-        </div>
-        <div className="rounded-md border-2 border-gray-900 bg-white px-2 text-sm font-bold">{current.name}</div>
-      </div>
-
-      <div className="mt-4 grid gap-3">
-        {options.map(option => {
-          const right = option === current.options[0]
-          const style =
-            state === 'thawed' ? (right ? 'bg-emerald-100' : 'bg-gray-100 opacity-50') : 'bg-white hover:bg-sky-50'
-          return (
-            <div key={option} className="flex items-center gap-2">
-              <button
-                disabled={state !== 'ask'}
-                onClick={() => choose(option)}
-                className={`${s.btn} flex-1 rounded-2xl px-4 py-3 text-left text-lg font-extrabold text-gray-900 ${style}`}
-              >
-                💬 {option}
-              </button>
-              <SpeakButton parts={option} />
-            </div>
-          )
-        })}
-      </div>
-
-      <Feedback feedback={feedback} />
-      {state === 'thawed' && (
-        <div className="mt-4 text-center">
-          <NextButton onClick={next} />
-        </div>
-      )}
-    </MissionFrame>
-  )
-}
-
-// ---------- Питання з пропуском і бій з босом ----------
-
-export function Gap({ prompt, answer }: { prompt: string; answer?: string }) {
-  const parts = prompt.split('___')
-  return (
-    <span>
-      {parts.map((part, k) => (
-        <span key={k}>
-          {part}
-          {k < parts.length - 1 &&
-            (answer ? (
-              <span className="mx-1 rounded-md bg-yellow-200 px-1.5">{answer}</span>
-            ) : (
-              <span className="mx-1 inline-block min-w-14 border-b-4 border-gray-900 align-baseline">&nbsp;</span>
-            ))}
-        </span>
+      {step.outro.map(line => (
+        <p key={line} className="mt-3 text-base font-semibold text-gray-800">
+          {line}
+        </p>
       ))}
-    </span>
+    </div>
   )
 }
 
-// Речення з заповненим пропуском; порожня відповідь просто прибирає пропуск
-export const fill = (prompt: string, answer: string) =>
-  prompt
-    .replace('___', answer)
-    .replace(/\s+/g, ' ')
-    .replace(/\s+([.,!?])/g, '$1')
-    .trim()
+// ---------- Слова до вправи: переклад відкривається дотиком ----------
 
-export function QuizMission({ step, onDone }: { step: QuizStep; onDone: Done }) {
+function Words({ words }: { words?: { en: string; uk: string }[] }) {
+  if (!words?.length) return null
+  return (
+    <details className="mt-3 text-base text-gray-800">
+      <summary className="cursor-pointer font-bold text-sky-800">Переклад слів</summary>
+      <ul className="mt-1 grid gap-0.5">
+        {words.map(w => (
+          <li key={w.en}>
+            <b>{w.en}</b> — {w.uk}
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
+// ---------- Вибір за змістом ситуації ----------
+
+export function SituationMission({ step, onDone }: { step: SituationStep; onDone: Done }) {
   const [queue, setQueue] = useState(step.items)
   const [options, setOptions] = useState(() => shuffle(step.items[0].options))
   const [answered, setAnswered] = useState<string | null>(null)
   const [mistakes, setMistakes] = useState(0)
-  const [hits, setHits] = useState(0)
-  const [hitKey, setHitKey] = useState(0)
 
   const current = queue[0]
   const right = current.options[0]
   const correct = answered === right
+  const english = !current.quote
 
   const choose = (option: string) => {
     if (answered) return
     setAnswered(option)
-    if (option === right) {
-      setHits(h => h + 1)
-      setHitKey(k => k + 1)
-      speak(fill(current.prompt, right))
-    } else {
-      setMistakes(m => m + 1)
-    }
+    if (option !== right) setMistakes(m => m + 1)
+    else if (english) speak(right)
   }
 
   const next = () => {
-    let rest = queue.slice(1)
-    if (!correct) {
-      const at = Math.min(rest.length, 2)
-      rest = [...rest.slice(0, at), current, ...rest.slice(at)]
-    }
+    const rest = requeue(queue, !correct)
     if (rest.length === 0) return onDone(mistakes)
     setQueue(rest)
     setOptions(shuffle(rest[0].options))
     setAnswered(null)
   }
 
-  const total = step.items.length
   const feedback: FeedbackState | null = answered
-    ? correct
-      ? { good: true, text: step.boss ? `Влучив! ${current.explain}` : `Так! ${current.explain}`, hero: step.hero }
-      : { good: false, text: `${current.explain} Правильно: ${right}` }
+    ? { good: correct, text: correct ? current.good : current.explain, hero: step.hero }
     : null
 
   return (
     <MissionFrame title={step.title} voice={step.voice} hero={step.hero}>
-      {step.boss && (
-        <div className="mb-4 flex items-center gap-3 rounded-2xl border-[3px] border-gray-900 bg-fuchsia-50 p-3">
-          <div key={hitKey} className={hitKey ? s.shake : s.bounce}>
-            <HeroAvatar id={step.boss} />
-          </div>
-          <div className="flex-1">
-            <div className="text-sm font-black text-fuchsia-900">{step.bossName ?? HEROES[step.boss].name}</div>
-            <div className="mt-1 h-4 overflow-hidden rounded-full border-2 border-gray-900 bg-white">
-              <div className="h-full bg-fuchsia-500 transition-all duration-500" style={{ width: `${((total - hits) / total) * 100}%` }} />
-            </div>
-          </div>
+      <div className="rounded-2xl border-[3px] border-gray-900 bg-sky-50 p-4">
+        <div className="flex items-center gap-3">
+          <span className="text-4xl" aria-hidden>
+            {current.emoji}
+          </span>
+          {current.quote ? (
+            <>
+              <span className="flex-1 text-xl font-extrabold text-gray-900">{current.quote}</span>
+              <SpeakButton parts={current.quote} />
+            </>
+          ) : (
+            <p className="flex-1 text-lg font-semibold text-gray-900">{current.situation}</p>
+          )}
         </div>
-      )}
-
-      <div className="flex items-center gap-3 rounded-2xl border-[3px] border-gray-900 bg-sky-50 p-4">
-        {current.emoji && <span className="text-5xl">{current.emoji}</span>}
-        <p className="flex-1 text-xl font-extrabold text-gray-900 sm:text-2xl">
-          <Gap prompt={current.prompt} answer={answered ? right : undefined} />
-        </p>
-        <SpeakButton parts={answered ? fill(current.prompt, right) : current.prompt} />
+        <Words key={current.quote ?? current.situation} words={current.words} />
       </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+      <div className="mt-4 grid gap-3">
         {options.map(option => {
           const style = !answered
             ? 'bg-white hover:bg-yellow-50'
@@ -332,16 +154,18 @@ export function QuizMission({ step, onDone }: { step: QuizStep; onDone: Done }) 
               ? 'bg-emerald-200'
               : option === answered
                 ? 'bg-rose-200'
-                : 'bg-gray-100 opacity-50'
+                : 'bg-gray-100 opacity-60'
           return (
-            <button
-              key={option}
-              disabled={!!answered}
-              onClick={() => choose(option)}
-              className={`${s.btn} rounded-2xl px-4 py-3 text-xl font-black text-gray-900 ${style}`}
-            >
-              {option}
-            </button>
+            <div key={option} className="flex items-center gap-2">
+              <button
+                disabled={!!answered}
+                onClick={() => choose(option)}
+                className={`${s.btn} flex-1 rounded-2xl px-4 py-3 text-left text-lg font-extrabold text-gray-900 ${style}`}
+              >
+                {option}
+              </button>
+              {english && <SpeakButton parts={option} />}
+            </div>
           )
         })}
       </div>
@@ -356,131 +180,226 @@ export function QuizMission({ step, onDone }: { step: QuizStep; onDone: Done }) 
   )
 }
 
-// ---------- Ловилка слів-підказок ----------
+// ---------- Вписати форму дієслова ----------
 
-interface Falling {
-  id: number
-  text: string
-  good: boolean
-  x: number
-  duration: number
-}
+const normalize = (text: string) => text.trim().toLowerCase()
 
-export function CatchMission({ step, onDone }: { step: CatchStep; onDone: Done }) {
-  const [phase, setPhase] = useState<'ready' | 'play' | 'over'>('ready')
-  const [words, setWords] = useState<Falling[]>([])
-  const [caught, setCaught] = useState<string[]>([])
+export function InputMission({ step, onDone }: { step: InputStep; onDone: Done }) {
+  const [queue, setQueue] = useState(step.items)
+  const [value, setValue] = useState('')
+  const [result, setResult] = useState<'right' | 'wrong' | null>(null)
   const [mistakes, setMistakes] = useState(0)
-  const [timeLeft, setTimeLeft] = useState(step.seconds)
-  const [feedback, setFeedback] = useState<FeedbackState | null>(null)
-  const nextId = useRef(0)
+  const [round, setRound] = useState(0)
 
-  useEffect(() => {
-    if (phase !== 'play') return
-    const spawn = setInterval(() => {
-      const good = Math.random() < 0.6
-      const pool = good ? step.good : step.bad
-      const id = nextId.current++
-      setWords(w => [
-        ...w,
-        { id, good, text: pool[Math.floor(Math.random() * pool.length)], x: 5 + Math.random() * 65, duration: 5 + Math.random() * 1.5 }
-      ])
-    }, 1000)
-    const tick = setInterval(() => setTimeLeft(t => t - 1), 1000)
-    return () => {
-      clearInterval(spawn)
-      clearInterval(tick)
-    }
-  }, [phase, step.good, step.bad])
+  const current = queue[0]
+  const [before, after] = current.prompt.split('___')
+  const sentence = `${before}${current.answer}${after}`
 
-  const finished = phase === 'play' && (caught.length >= step.goal || timeLeft <= 0)
-  if (finished) {
-    // кінець гри визначаємо під час рендеру — без зайвого ефекту
-    setPhase('over')
-    setWords([])
-  }
-
-  const tap = (word: Falling) => {
-    setWords(w => w.filter(x => x.id !== word.id))
-    if (word.good) {
-      setCaught(c => [...c, word.text])
-      setFeedback({ good: true, text: `${word.text} — це звичка • • •`, hero: 'spark' })
-      speak(word.text)
+  const check = (e: FormEvent) => {
+    e.preventDefault()
+    if (result || !value.trim()) return
+    if (normalize(value) === current.answer) {
+      setResult('right')
+      speak(sentence)
     } else {
+      setResult('wrong')
       setMistakes(m => m + 1)
-      setFeedback({ good: false, text: `«${word.text}» — ${step.wrong}` })
     }
   }
 
-  const start = () => {
-    setCaught([])
-    setMistakes(0)
-    setTimeLeft(step.seconds)
-    setFeedback(null)
-    setPhase('play')
+  const next = () => {
+    const rest = requeue(queue, result === 'wrong')
+    if (rest.length === 0) return onDone(mistakes)
+    setQueue(rest)
+    setValue('')
+    setResult(null)
+    setRound(x => x + 1)
   }
 
-  const won = caught.length >= step.goal
+  const feedback: FeedbackState | null = result
+    ? { good: result === 'right', text: result === 'right' ? `Так. ${sentence}` : `${current.explain} Правильно: ${current.answer}.`, hero: step.hero }
+    : null
 
   return (
-    <MissionFrame title={step.title} voice={step.voice} hero="spark">
-      <div className="mb-2 flex items-center justify-between text-lg font-black">
-        <span className="text-sky-700">
-          🥅 {caught.length} / {step.goal}
-        </span>
-        <span className={timeLeft <= 10 ? 'text-rose-600' : 'text-gray-700'}>⏱ {Math.max(0, timeLeft)} с</span>
+    <MissionFrame title={step.title} voice={step.voice} hero={step.hero}>
+      <div className="rounded-2xl border-[3px] border-gray-900 bg-sky-50 p-4">
+        <div className="flex items-center gap-3">
+          <span className="text-4xl" aria-hidden>
+            {current.emoji}
+          </span>
+          <p className="flex-1 text-xl font-extrabold text-gray-900">
+            {before}
+            {result ? <mark className="rounded-sm bg-yellow-300 text-gray-900">{current.answer}</mark> : <span className="inline-block min-w-14 border-b-4 border-gray-900">&nbsp;</span>}
+            {after}
+          </p>
+          {result && <SpeakButton parts={sentence} />}
+        </div>
+        <p className="mt-2 text-base text-gray-700">{current.uk}</p>
       </div>
 
-      <div className={`${s.panel} ${s.halftone} ${BG.sky} relative h-[340px] select-none`}>
-        {phase === 'ready' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
-            <div className="text-6xl">🥅</div>
-            <div className="text-base font-bold text-gray-900">
-              Торкайся слів звичок: <b>always, every day…</b>
-              <br />
-              Не чіпай: <b>now, Look!…</b>
-            </div>
-            <NextButton onClick={start}>Старт! ▶</NextButton>
+      <form onSubmit={check} className="mt-4">
+        <label className="block text-base font-bold text-gray-900">
+          Дієслово: <span className="rounded-md bg-gray-100 px-2 py-0.5 text-lg font-black">{current.base}</span>
+          <input
+            key={round}
+            autoFocus
+            value={value}
+            onChange={e => setValue(e.target.value)}
+            disabled={!!result}
+            lang="en"
+            autoCapitalize="none"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            placeholder="впиши потрібну форму"
+            className={`mt-2 w-full rounded-xl border-[3px] border-gray-900 px-3 py-2 text-lg font-bold ${
+              result === 'right' ? 'bg-emerald-100' : result === 'wrong' ? 'bg-rose-100' : 'bg-white'
+            }`}
+          />
+        </label>
+        {!result && (
+          <div className="mt-4 text-center">
+            <button type="submit" className={`${s.btn} rounded-2xl bg-yellow-300 px-6 py-3 text-lg font-black text-gray-900`}>
+              Перевірити
+            </button>
           </div>
         )}
+      </form>
 
-        {phase === 'play' &&
-          words.map(word => (
-            <button
-              key={word.id}
-              onPointerDown={() => tap(word)}
-              onAnimationEnd={() => setWords(w => w.filter(x => x.id !== word.id))}
-              style={{ left: `${word.x}%`, animationDuration: `${word.duration}s` }}
-              className={`${s.fall} ${s.btn} absolute top-0 rounded-xl bg-white px-3 py-2 text-lg font-black text-gray-900`}
-            >
-              {word.text}
-            </button>
-          ))}
+      <Feedback feedback={feedback} />
+      {result && (
+        <div className="mt-4 text-center">
+          <NextButton onClick={next} />
+        </div>
+      )}
+    </MissionFrame>
+  )
+}
 
-        {phase === 'over' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
-            <div className="text-6xl">{won ? '🏆' : '⏰'}</div>
-            <div className="text-xl font-black text-gray-900">{won ? 'Усі слова звичок у сітці!' : 'Час вийшов!'}</div>
-            <div className="flex flex-wrap justify-center gap-1">
-              {caught.map((w, k) => (
-                <span key={k} className="rounded-md border-2 border-gray-900 bg-sky-100 px-2 text-sm font-bold">
-                  {w}
-                </span>
-              ))}
-            </div>
-            <div className="flex gap-3">
-              {!won && (
-                <button onClick={start} className={`${s.btn} rounded-2xl bg-white px-5 py-3 text-lg font-black`}>
-                  ↻ Ще раз
+// ---------- Власні речення й пояснення вибору ----------
+
+function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="text-base font-bold text-gray-900">{label}</span>
+      {children}
+      {hint && <span className="mt-1 block text-base font-semibold text-rose-700">{hint}</span>}
+    </label>
+  )
+}
+
+export function WriteMission({ step, onDone }: { step: WriteStep; onDone: Done }) {
+  // якщо потрібні всі теми, вибору немає
+  const fixed = step.pick === step.topics.length
+  const [picked, setPicked] = useState<string[]>(() => (fixed ? step.topics.map(t => t.id) : []))
+  const [texts, setTexts] = useState<Record<string, string>>({})
+  const [reason, setReason] = useState('')
+  const [checked, setChecked] = useState(false)
+  const [kept, setKept] = useState(false)
+
+  const topics = picked.map(id => step.topics.find(t => t.id === id)!)
+  const hints = topics.map(t => checkSentence(texts[t.id] ?? '', t.check))
+  const chosen = picked.length === step.pick
+  const filled = chosen && topics.every(t => texts[t.id]?.trim()) && reason.trim().length > 0
+  // підказки приблизні, тому після перевірки учень може лишити своє речення
+  const done = checked && filled && (kept || hints.every(h => !h))
+
+  const edited = () => {
+    setChecked(false)
+    setKept(false)
+  }
+
+  const toggle = (id: string) => {
+    edited()
+    if (picked.includes(id)) setPicked(picked.filter(p => p !== id))
+    else if (picked.length < step.pick) setPicked([...picked, id])
+  }
+
+  const input = 'mt-1 w-full rounded-xl border-[3px] border-gray-900 bg-white px-3 py-2 text-lg text-gray-900'
+
+  return (
+    <MissionFrame title={step.title} voice={step.voice} hero={step.hero}>
+      {!fixed && (
+        <div className="flex flex-wrap gap-2">
+          {step.topics.map(t => {
+            const on = picked.includes(t.id)
+            return (
+              <button
+                key={t.id}
+                aria-pressed={on}
+                disabled={!on && chosen}
+                onClick={() => toggle(t.id)}
+                className={`rounded-full border-[3px] border-gray-900 px-4 py-2 text-base font-bold text-gray-900 disabled:opacity-40 ${on ? 'bg-yellow-300' : 'bg-white'}`}
+              >
+                {t.icon} {t.label}
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      <div className="mt-4 grid gap-4">
+        {topics.map((t, k) => (
+          <div key={t.id}>
+            <Field label={t.label} hint={checked ? hints[k] : undefined}>
+              <input
+                value={texts[t.id] ?? ''}
+                onChange={e => {
+                  edited()
+                  setTexts({ ...texts, [t.id]: e.target.value })
+                }}
+                placeholder={t.start}
+                lang="en"
+                autoComplete="off"
+                autoCapitalize="sentences"
+                spellCheck={false}
+                className={input}
+              />
+            </Field>
+            <Words words={t.words} />
+          </div>
+        ))}
+        {chosen && (
+          <Field label="Поясни українською: я пишу саме так, бо…" hint={checked && !reason.trim() ? 'Допиши пояснення своїми словами.' : undefined}>
+            <textarea
+              value={reason}
+              onChange={e => {
+                edited()
+                setReason(e.target.value)
+              }}
+              rows={2}
+              className={input}
+            />
+          </Field>
+        )}
+      </div>
+
+      {done && (
+        <div className="mt-4 rounded-2xl border-[3px] border-gray-900 bg-emerald-100 p-4 text-base text-gray-900">
+          <div className="font-black">Порівняй зі зразком</div>
+          <div className="mt-1 text-lg font-extrabold">{step.sample.en}</div>
+          <div>{step.sample.reason}</div>
+        </div>
+      )}
+
+      <div className="mt-5 text-center">
+        {done ? (
+          <NextButton key="next" onClick={() => onDone(0)} />
+        ) : (
+          chosen && (
+            <div className="flex flex-wrap justify-center gap-3">
+              <button onClick={() => setChecked(true)} className={`${s.btn} rounded-2xl bg-yellow-300 px-6 py-3 text-lg font-black text-gray-900`}>
+                Перевірити
+              </button>
+              {checked && filled && (
+                <button onClick={() => setKept(true)} className={`${s.btn} rounded-2xl bg-white px-6 py-3 text-lg font-black text-gray-900`}>
+                  Лишити як є
                 </button>
               )}
-              <NextButton onClick={() => onDone(mistakes)} />
             </div>
-          </div>
+          )
         )}
       </div>
-
-      <Feedback feedback={phase === 'play' ? feedback : null} />
     </MissionFrame>
   )
 }
