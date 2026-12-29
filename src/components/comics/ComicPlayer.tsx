@@ -8,19 +8,21 @@ import { saveSkillReview, useTenseProgress } from '../../lib/tenses/progress'
 import { saveEpisode, starsFor } from '../../lib/comics/progress'
 import { speak, stopSpeech, useAutoVoice, type SpeechPart } from '../../lib/comics/speech'
 import { NextButton, Stars } from './Mission'
-import { CatchMission, FindMission, MeetMission, PickMission, PowerCard, QuizMission } from './Missions'
+import { ContrastCard, InputMission, MeetCard, SituationMission, WriteMission } from './Missions'
 import { HeroAvatar, Panel, panelSpeech } from './Panel'
-import { AboutMission, AudioMission, InputMission, SlotMission, TapErrorMission, ZapMission } from './SentenceMissions'
 import { SortMission } from './SortMission'
-import { ContrastCard, SituationMission, WriteMission } from './TeenMissions'
 import s from './comic.module.css'
+
+// Кроки, які лише читають: їх можна гортати назад і вперед
+const READING = ['panel', 'contrast', 'meet']
+
+// Вправи: якщо вони є, наприкінці показуємо зірки
+const EXERCISES = ['situation', 'sort', 'input', 'write']
 
 function stepSpeech(step: ComicStep): SpeechPart[] {
   switch (step.type) {
     case 'panel':
       return panelSpeech(step)
-    case 'power':
-      return [{ text: step.title, lang: 'uk' }, ...step.lines.map(l => ({ text: l.text, lang: 'uk' as const }))]
     case 'reward':
       return [{ text: `${step.title}. ${step.text}`, lang: 'uk' }]
     case 'contrast':
@@ -29,10 +31,14 @@ function stepSpeech(step: ComicStep): SpeechPart[] {
         ...step.sides.flatMap(side => [
           { text: `${side.label}. ${side.scene}`, lang: 'uk' as const },
           { text: side.en, lang: 'en' as const }
-        ])
+        ]),
+        ...step.outro.map(text => ({ text, lang: 'uk' as const }))
       ]
     case 'meet':
-      return [{ text: 'Торкнись кожного героя, щоб дізнатися його суперсилу.', lang: 'uk' }]
+      return [
+        { text: step.voice, lang: 'uk' },
+        ...step.heroes.map(id => ({ text: `${HEROES[id].name}. ${HEROES[id].bio}`, lang: 'uk' as const }))
+      ]
     case 'sort':
       return [
         { text: step.voice, lang: 'uk' },
@@ -98,7 +104,7 @@ export function ComicPlayer({ comic, episode, next }: { comic: Comic; episode: E
           <h1 className={`${s.comicTitle} relative text-4xl text-yellow-300 sm:text-5xl`}>{episode.title}</h1>
           <div className="relative text-lg font-bold text-white">{episode.subtitle}</div>
           <div className="relative flex gap-2">
-            {(episode.heroes ?? (['tim', 'spark', 'dobot', 'bee'] as const)).map(id => (
+            {Object.values(HEROES).map(({ id }) => (
               <HeroAvatar key={id} id={id} size="sm" />
             ))}
           </div>
@@ -108,10 +114,12 @@ export function ComicPlayer({ comic, episode, next }: { comic: Comic; episode: E
         </div>
       )}
 
-      {(step?.type === 'panel' || step?.type === 'contrast') && (
+      {(step?.type === 'panel' || step?.type === 'contrast' || step?.type === 'meet') && (
         <div key={index}>
           {step.type === 'contrast' ? (
             <ContrastCard step={step} />
+          ) : step.type === 'meet' ? (
+            <MeetCard step={step} />
           ) : (
             <div onClick={() => advance()} className="cursor-pointer">
               <Panel panel={step} />
@@ -120,7 +128,7 @@ export function ComicPlayer({ comic, episode, next }: { comic: Comic; episode: E
           <div className="mt-5 flex items-center justify-between">
             <button
               onClick={() => go(index - 1)}
-              disabled={index === 0 || !['panel', 'contrast'].includes(episode.steps[index - 1].type)}
+              disabled={index === 0 || !READING.includes(episode.steps[index - 1].type)}
               className="rounded-xl px-3 py-2 text-sm font-bold text-gray-500 hover:text-gray-900 disabled:invisible"
             >
               ◀ Назад
@@ -130,39 +138,19 @@ export function ComicPlayer({ comic, episode, next }: { comic: Comic; episode: E
         </div>
       )}
 
-      {step?.type === 'power' && <PowerCard key={index} step={step} onDone={() => advance()} />}
-      {step?.type === 'meet' && <MeetMission key={index} step={step} onDone={advance} />}
-      {step?.type === 'find' && <FindMission key={index} step={step} onDone={advance} />}
       {step?.type === 'sort' && <SortMission key={index} step={step} voiceOn={voiceOn} onDone={advance} />}
-      {step?.type === 'pick' && <PickMission key={index} step={step} onDone={advance} />}
-      {step?.type === 'catch' && <CatchMission key={index} step={step} onDone={advance} />}
-      {step?.type === 'quiz' && <QuizMission key={index} step={step} onDone={advance} />}
-      {step?.type === 'slot' && <SlotMission key={index} step={step} onDone={advance} />}
-      {step?.type === 'tap-error' && <TapErrorMission key={index} step={step} onDone={advance} />}
-      {step?.type === 'about' && <AboutMission key={index} step={step} onDone={advance} />}
-      {step?.type === 'zap' && <ZapMission key={index} step={step} onDone={advance} />}
       {step?.type === 'input' && <InputMission key={index} step={step} onDone={advance} />}
-      {step?.type === 'audio' && <AudioMission key={index} step={step} onDone={advance} />}
 
       {step?.type === 'situation' && <SituationMission key={index} step={step} onDone={advance} />}
       {step?.type === 'write' && <WriteMission key={index} step={step} onDone={advance} />}
 
       {step?.type === 'reward' && (
         <div className={`${s.panel} ${s.halftone} flex flex-col items-center gap-4 bg-gradient-to-b from-yellow-200 to-amber-300 p-6 text-center`}>
-          <div className={`${s.comicTitle} relative text-3xl text-white`}>{step.heading ?? 'Місію виконано!'}</div>
-          {step.card ? (
-            <div className={`${s.pop} relative w-56 rounded-2xl border-4 border-gray-900 ${HEROES[step.card].bg} p-4 shadow-[6px_6px_0_#111]`}>
-              <HeroAvatar id={step.card} size="lg" />
-              <div className="mt-2 text-xl font-black text-gray-900">{HEROES[step.card].name}</div>
-              <div className={`text-sm font-extrabold ${HEROES[step.card].text}`}>«{HEROES[step.card].catchphrase}»</div>
-              <div className="mt-2 text-xs text-gray-700">{HEROES[step.card].power}</div>
-            </div>
-          ) : (
-            <div className={`${s.pop} relative text-7xl`}>{step.icon ?? '🦸'}</div>
-          )}
+          <div className={`${s.comicTitle} relative text-3xl text-white`}>{step.heading}</div>
+          <div className={`${s.pop} relative text-7xl`}>{step.icon}</div>
           <div className="relative text-xl font-black text-gray-900">{step.title}</div>
           <div className="relative max-w-md text-base font-semibold text-gray-800">{step.text}</div>
-          {episode.steps.some(st => st.type !== 'panel' && st.type !== 'power' && st.type !== 'reward' && st.type !== 'meet' && st.type !== 'find') && (
+          {episode.steps.some(st => EXERCISES.includes(st.type)) && (
             <div className="relative">
               <Stars count={starsFor(mistakes)} />
               <div className="text-sm font-bold text-gray-700">{mistakes === 0 ? 'Без жодної помилки!' : `Помилок: ${mistakes}`}</div>

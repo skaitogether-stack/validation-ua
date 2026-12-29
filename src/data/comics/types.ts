@@ -1,7 +1,7 @@
-// Комікси для вивчення часів: короткі кадри з бульбашками (англійською, з озвучкою) чергуються
-// з інтерактивними «місіями». Українською лише підписи кадрів та підказки до вправ.
+// Комікси для вивчення часів (12–15 років): історія, у якій непорозуміння створює саме правило,
+// далі правило прямо, розібраний приклад і вправи. Критерії — .claude/skills/explain-for-teens
 
-export type HeroId = 'tim' | 'spark' | 'dobot' | 'bee' | 'mrnow' | 'glitch' | 'max' | 'sonya' | 'leo'
+export type HeroId = 'max' | 'sonya' | 'leo'
 
 export interface Hero {
   id: HeroId
@@ -11,22 +11,16 @@ export interface Hero {
   // tailwind-класи для кольору героя
   ring: string
   bg: string
-  text: string
-  power: string
-  catchphrase: string
+  bio: string
 }
 
-export type SceneBg = 'sunrise' | 'street' | 'bakery' | 'frozen' | 'roof' | 'villain' | 'sky' | 'school' | 'garden' | 'station' | 'forge' | 'room' | 'chat'
-export type SceneEffect = 'glitch' | 'ray' | 'thaw' | 'flash'
+export type SceneBg = 'room' | 'chat'
 
-// Персонаж у кадрі: герой коміксу або мешканець міста (просто емодзі)
+// Персонаж у кадрі: герой коміксу або предмет (емодзі чи малюнок)
 export interface Actor {
   hero?: HeroId
   emoji?: string
   name?: string
-  frozen?: boolean
-  // світяться • • • — символ Present Simple: дія повторюється
-  dots?: boolean
   small?: boolean
   // намальований предмет, для якого немає емодзі
   prop?: 'guitar-case'
@@ -45,152 +39,31 @@ export interface Bubble {
   think?: boolean
   // що герой уявляє: емодзі великим розміром
   picture?: string
-  shout?: boolean
 }
 
 export interface PanelStep {
   type: 'panel'
   caption?: string
   bg: SceneBg
-  effect?: SceneEffect
   actors: Actor[]
   bubbles: Bubble[]
-}
-
-// Картка-суперсила: правило у вигляді вміння героя
-export interface PowerStep {
-  type: 'power'
-  hero: HeroId
-  title: string
-  lines: { icon: string; text: string }[]
-  examples: { en: string; ua: string }[]
 }
 
 export interface MeetStep {
   type: 'meet'
   title: string
+  voice: string
   heroes: HeroId[]
 }
 
-// Знайти • • • у мініатюрах кадрів
-export interface FindStep {
-  type: 'find'
-  title: string
-  voice: string
-  scenes: { bg: SceneBg; emoji: string; en: string; x: number; y: number }[]
-}
-
-// Розкласти картки по кошиках (перетягнути або торкнутися кошика)
-export interface SortStep {
-  type: 'sort'
-  title: string
-  voice: string
-  hero: HeroId
-  // 2 кошики — по боках від картки; 3–4 — сіткою під карткою
-  bins: { id: string; icon: string; label: string; color: 'sky' | 'rose' | 'emerald' | 'amber'; wrong: string }[]
-  items: { emoji: string; en: string; bin: string; after?: string }[]
-}
-
-// Розморозити мешканця: обрати бульбашку про звичку
-export interface PickStep {
-  type: 'pick'
-  title: string
-  voice: string
-  items: { emoji: string; name: string; options: [string, string]; explain: string }[]
-}
-
-// Ловилка: торкатися лише слів-підказок звички
-export interface CatchStep {
-  type: 'catch'
-  title: string
-  voice: string
-  good: string[]
-  bad: string[]
-  goal: number
-  seconds: number
-  wrong: string
-}
-
-// Питання з пропуском; boss — бій із глючком зі шкалою здоров'я
-export interface QuizStep {
-  type: 'quiz'
-  title: string
-  voice: string
-  hero: HeroId
-  boss?: HeroId
-  // ім'я боса, якщо це особливий вид глючка (Зайвун, S-крадій)
-  bossName?: string
-  items: { emoji?: string; prompt: string; options: string[]; explain: string }[]
-}
-
-// Перетягнути токен (Бі) у пропуск речення або «додому» (вулик), якщо він тут не потрібен
-export interface SlotStep {
-  type: 'slot'
-  title: string
-  voice: string
-  hero: HeroId
-  token: { emoji: string; label: string }
-  home: { icon: string; label: string }
-  // fill — слово, яке стає в пропуск; без fill токен має летіти додому
-  items: { emoji?: string; prompt: string; fill?: string; explain: string }[]
-}
-
-// Торкнутися зайвого слова в реченні: у text воно позначене *зірочками*
-export interface TapErrorStep {
-  type: 'tap-error'
-  title: string
-  voice: string
-  hero: HeroId
-  items: { text: string; fixed: string; explain: string }[]
-}
-
-// Речення про себе: дитина обирає картинку про себе, а потім вирішує, чи потрібна Бі
-export interface AboutStep {
-  type: 'about'
-  title: string
-  voice: string
-  hero: HeroId
-  // слово на кнопці Бі (для «I» — am)
-  beeWord: string
-  // {} у prompt — місце для обраного слова, ___ — місце для Бі; bee — чи потрібна вона тут
-  rows: { ask: string; prompt: string; choices: { emoji: string; en: string }[]; bee: boolean; explain: string }[]
-}
-
-// Тир: торкнутися лише тих дієслів, яким потрібна S. Кожен раунд — кілька речень
-export interface ZapStep {
-  type: 'zap'
-  title: string
-  voice: string
-  hero: HeroId
-  rounds: { subject: string; verb: string; rest: string; who: string; form?: string }[][]
-}
-
-// Вписати форму слова з клавіатури
-export interface InputStep {
-  type: 'input'
-  title: string
-  voice: string
-  hero: HeroId
-  items: { emoji?: string; prompt: string; base: string; answer: string; explain: string }[]
-}
-
-// Прослухати два варіанти й обрати правильний — без тексту на екрані
-export interface AudioStep {
-  type: 'audio'
-  title: string
-  voice: string
-  hero: HeroId
-  items: { emoji: string; right: string; wrong: string; explain: string }[]
-}
-
-// Правило через контраст: одна українська фраза — два англійські речення
+// Правило через контраст: схожі випадки поруч, виділено лише різницю
 export interface ContrastStep {
   type: 'contrast'
   title: string
   intro: string
   // mark — частина речення, яку виділяємо
   sides: { label: string; icon: string; scene: string; en: string; mark: string; uk: string }[]
-  outro: string
+  outro: string[]
 }
 
 // Обрати речення за змістом ситуації (situation) або зрозуміти чуже речення (quote).
@@ -211,45 +84,50 @@ export interface SituationStep {
   }[]
 }
 
-// Два власні речення й пояснення вибору своїми словами
+// Розкласти картки у два кошики (перетягнути або торкнутися кошика).
+// why — чому картка належить саме сюди: показуємо, коли її поклали не туди
+export interface SortStep {
+  type: 'sort'
+  title: string
+  voice: string
+  hero: HeroId
+  bins: { id: string; icon: string; label: string; color: 'sky' | 'amber'; why: string }[]
+  items: { emoji: string; en: string; uk: string; bin: string; after: string }[]
+}
+
+// Вписати форму дієслова з клавіатури
+export interface InputStep {
+  type: 'input'
+  title: string
+  voice: string
+  hero: HeroId
+  items: { emoji: string; prompt: string; uk: string; base: string; answer: string; explain: string }[]
+}
+
+// Яку саме помилку шукаємо у власному реченні учня (src/lib/comics/writing.ts)
+export type WriteCheck = 'general' | 'be' | 'verb' | 'one' | 'many' | 'spelling'
+
+// Власні речення й пояснення вибору своїми словами
 export interface WriteStep {
   type: 'write'
   title: string
   voice: string
   hero: HeroId
-  topics: { id: string; icon: string; label: string; words: { en: string; uk: string }[] }[]
+  // скільки тем обрати; якщо дорівнює кількості тем, вибору немає
+  pick: number
+  topics: { id: string; icon: string; label: string; start: string; check: WriteCheck; words: { en: string; uk: string }[] }[]
   sample: { en: string; reason: string }
 }
 
 export interface RewardStep {
   type: 'reward'
-  // заголовок і значок замість «Місію виконано!» та 🦸
-  heading?: string
-  icon?: string
-  card?: HeroId
+  heading: string
+  icon: string
   title: string
   text: string
 }
 
-export type ComicStep =
-  | PanelStep
-  | PowerStep
-  | MeetStep
-  | FindStep
-  | SortStep
-  | PickStep
-  | CatchStep
-  | QuizStep
-  | SlotStep
-  | TapErrorStep
-  | AboutStep
-  | ZapStep
-  | InputStep
-  | AudioStep
-  | ContrastStep
-  | SituationStep
-  | WriteStep
-  | RewardStep
+export type ComicStep = PanelStep | MeetStep | ContrastStep | SituationStep | SortStep | InputStep | WriteStep | RewardStep
 
 export interface Episode {
   id: string
@@ -259,8 +137,6 @@ export interface Episode {
   icon: string
   // навичка з розділу «Часи»: після епізоду записуємо її в план повторення
   skillId?: string
-  // герої на обкладинці; типово — загін Every Day
-  heroes?: HeroId[]
   steps: ComicStep[]
 }
 
